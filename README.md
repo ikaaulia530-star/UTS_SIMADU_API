@@ -110,3 +110,76 @@ Data pengguna dan pengaduan pada versi ini disimpan sementara menggunakan array 
 ### 12. Penutup
 
 SIMADU API dibuat sebagai implementasi Web Service berbasis REST API untuk mendukung pengelolaan pengaduan mahasiswa dengan autentikasi, pembatasan hak akses, validasi data, dan dokumentasi API.
+
+### 13. Mekanisme Autentikasi
+
+Login melalui `POST /api/auth/login`, lalu kirim token pada setiap endpoint pengaduan:
+
+```text
+Authorization: Bearer <token>
+```
+
+Di Swagger UI, klik **Authorize** dan tempel token.
+
+### 14. Hak Akses
+
+| Operasi | Mahasiswa | Admin |
+|---|---|---|
+| Melihat pengaduan sendiri | Ya | Ya |
+| Melihat semua pengaduan | Tidak | Ya |
+| Membuat pengaduan | Ya | Tidak |
+| Mengubah pengaduan sendiri | Ya (status diajukan) | Tidak |
+| Menghapus pengaduan sendiri | Ya (status diajukan) | Tidak |
+| Mengubah status pengaduan | Tidak | Ya |
+
+### 15. Contoh JSON
+
+Request login:
+
+```json
+{ "email": "mahasiswa1@simadu.ac.id", "password": "Mhs12345!" }
+```
+
+Request `POST` dan `PUT` pengaduan (kategori: `Fasilitas`, `Akademik`, atau `TI`):
+
+```json
+{ "judul": "Lampu kelas rusak", "kategori": "Fasilitas", "deskripsi": "Lampu kelas tidak menyala" }
+```
+
+Request `PATCH` status (`diajukan`, `diproses`, atau `selesai`):
+
+```json
+{ "status": "diproses" }
+```
+
+Respons berhasil membuat pengaduan (201):
+
+```json
+{
+  "success": true,
+  "message": "Pengaduan berhasil dibuat",
+  "data": {
+    "id": 1,
+    "mahasiswaId": "MHS001",
+    "judul": "Lampu kelas rusak",
+    "kategori": "Fasilitas",
+    "deskripsi": "Lampu kelas tidak menyala",
+    "status": "diajukan",
+    "createdAt": "2026-11-26T06:00:00.000Z"
+  }
+}
+```
+
+### 16. Respons Kesalahan
+
+```json
+{ "success": false, "message": "Pengaduan tidak ditemukan" }
+```
+
+| Status | Arti |
+|---|---|
+| 400 | Input atau format JSON tidak valid |
+| 401 | Login gagal, token tidak ada, tidak valid, atau kedaluwarsa |
+| 403 | Role, kepemilikan, atau status pengaduan tidak mengizinkan operasi |
+| 404 | Pengaduan atau endpoint tidak ditemukan |
+| 500 | Kesalahan server, dengan pesan umum |
