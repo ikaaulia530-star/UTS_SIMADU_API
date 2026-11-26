@@ -1,0 +1,366 @@
+
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SIMADU API",
+    "description": "Dokumentasi API Sistem Layanan Informasi dan Pengaduan Mahasiswa",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Server lokal SIMADU"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Autentikasi",
+      "description": "Proses login pengguna"
+    },
+    {
+      "name": "Pengaduan",
+      "description": "Pengelolaan data pengaduan mahasiswa"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Pengaduan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "mahasiswaId": {
+            "type": "string",
+            "example": "MHS001"
+          },
+          "judul": {
+            "type": "string",
+            "example": "Kerusakan AC ruang kelas"
+          },
+          "kategori": {
+            "type": "string",
+            "enum": [
+              "Fasilitas",
+              "Akademik",
+              "TI"
+            ],
+            "example": "Fasilitas"
+          },
+          "deskripsi": {
+            "type": "string",
+            "example": "AC di ruang kelas tidak berfungsi."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "diajukan",
+              "diproses",
+              "selesai"
+            ],
+            "example": "diajukan"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "mahasiswa1@simadu.ac.id"
+          },
+          "password": {
+            "type": "string",
+            "example": "Mhs12345!"
+          }
+        }
+      },
+      "PengaduanRequest": {
+        "type": "object",
+        "required": [
+          "judul",
+          "kategori",
+          "deskripsi"
+        ],
+        "properties": {
+          "judul": {
+            "type": "string",
+            "example": "Kerusakan AC ruang kelas"
+          },
+          "kategori": {
+            "type": "string",
+            "enum": [
+              "Fasilitas",
+              "Akademik",
+              "TI"
+            ],
+            "example": "Fasilitas"
+          },
+          "deskripsi": {
+            "type": "string",
+            "example": "AC di ruang kelas tidak berfungsi."
+          }
+        }
+      },
+      "StatusRequest": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "diajukan",
+              "diproses",
+              "selesai"
+            ],
+            "example": "diproses"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Autentikasi"
+        ],
+        "summary": "Login pengguna",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil dan token JWT diberikan"
+          },
+          "400": {
+            "description": "Email atau password belum diisi dengan benar"
+          },
+          "401": {
+            "description": "Email atau password salah"
+          }
+        }
+      }
+    },
+    "/api/pengaduan": {
+      "get": {
+        "tags": [
+          "Pengaduan"
+        ],
+        "summary": "Menampilkan daftar pengaduan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar pengaduan berhasil ditampilkan"
+          },
+          "401": {
+            "description": "Token tidak valid"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pengaduan"
+        ],
+        "summary": "Membuat pengaduan baru",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PengaduanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pengaduan berhasil dibuat"
+          },
+          "400": {
+            "description": "Data pengaduan tidak valid"
+          },
+          "401": {
+            "description": "Token tidak valid"
+          },
+          "403": {
+            "description": "Hak akses ditolak"
+          }
+        }
+      }
+    },
+    "/api/pengaduan/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Pengaduan"
+        ],
+        "summary": "Menampilkan detail pengaduan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail pengaduan berhasil ditampilkan"
+          },
+          "403": {
+            "description": "Tidak memiliki akses"
+          },
+          "404": {
+            "description": "Pengaduan tidak ditemukan"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Pengaduan"
+        ],
+        "summary": "Memperbarui pengaduan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PengaduanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pengaduan berhasil diperbarui"
+          },
+          "400": {
+            "description": "Data tidak valid"
+          },
+          "403": {
+            "description": "Hak akses ditolak"
+          },
+          "404": {
+            "description": "Pengaduan tidak ditemukan"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Pengaduan"
+        ],
+        "summary": "Menghapus pengaduan",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pengaduan berhasil dihapus"
+          },
+          "403": {
+            "description": "Hak akses ditolak"
+          },
+          "404": {
+            "description": "Pengaduan tidak ditemukan"
+          }
+        }
+      }
+    },
+    "/api/pengaduan/{id}/status": {
+      "patch": {
+        "tags": [
+          "Pengaduan"
+        ],
+        "summary": "Mengubah status pengaduan oleh admin",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status berhasil diperbarui"
+          },
+          "400": {
+            "description": "Status tidak valid"
+          },
+          "403": {
+            "description": "Hanya admin yang boleh mengubah status"
+          },
+          "404": {
+            "description": "Pengaduan tidak ditemukan"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+
+# Folder instalasi
+node_modules/
+
+# File konfigurasi rahasia
+.env
+
+# Log aplikasi
+*.log
+npm-debug.log*
+
+# File sistem operasi
+.DS_Store
+Thumbs.db
